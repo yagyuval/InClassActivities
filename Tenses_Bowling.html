@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎳 Tenses Bowling</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bungee&display=swap" media="print" onload="this.media='all'">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse at 15% 85%, rgba(204,34,51,0.10) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 15%, rgba(120,50,180,0.10) 0%, transparent 50%),
+      linear-gradient(135deg, #0d0015 0%, #1a0a20 50%, #10051a 100%);
+    font-family: 'Fredoka', sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  #game-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---- HEADER ---- */
+  .header {
+    background: linear-gradient(135deg, #cc2233 0%, #e8456a 50%, #cc2233 100%);
+    border-radius: 16px 16px 0 0;
+    padding: clamp(8px, 1.8vh, 16px) clamp(12px, 2.5vw, 30px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(204, 34, 51, 0.3);
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-size: clamp(16px, 3.2vw, 32px);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    font-family: 'Bungee', cursive;
+  }
+  .header-subtitle {
+    font-size: clamp(10px, 1.4vw, 16px);
+    color: rgba(255,255,255,0.85);
+    margin-top: 3px;
+  }
+  .score-box {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: clamp(5px, 1vh, 10px) clamp(10px, 2vw, 24px);
+    text-align: center;
+    border: 2px solid rgba(255,215,0,0.5);
+  }
+  .score-label {
+    font-size: clamp(10px, 1.1vw, 13px);
+    color: #ffd700;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .score-value {
+    font-size: clamp(20px, 3.2vw, 36px);
+    font-weight: 700;
+    color: #ffd700;
+    font-family: 'Bungee', cursive;
+    line-height: 1;
+  }
+
+  /* ---- QUESTION ---- */
+  .question-area {
+    background: linear-gradient(180deg, #3a2040 0%, #2a1530 100%);
+    padding: clamp(8px, 1.5vh, 16px) clamp(12px, 2.5vw, 30px);
+    border-left: 3px solid #e8456a;
+    border-right: 3px solid #e8456a;
+    flex-shrink: 0;
+  }
+  .question-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .question-meta span {
+    font-size: clamp(11px, 1.4vw, 16px);
+    color: rgba(255,255,255,0.5);
+  }
+  .question-box {
+    background: rgba(0,0,0,0.4);
+    border-radius: 10px;
+    padding: clamp(10px, 1.2vh, 16px) clamp(12px, 2vw, 24px);
+    border: 2px solid rgba(180,130,200,0.3);
+    font-size: clamp(14px, 2.2vw, 24px);
+    color: #fff;
+    font-weight: 500;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .blank {
+    display: inline-block;
+    border-bottom: 3px solid #ffd700;
+    margin: 0 6px;
+    color: #ffd700;
+    font-weight: 700;
+    letter-spacing: 3px;
+  }
+
+  /* ---- LANE SVG ---- */
+  .lane-svg {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: block;
+    background: linear-gradient(180deg, #1a0a10 0%, #2a1520 30%, #3a2030 100%);
+    border-left: 3px solid #e8456a;
+    border-right: 3px solid #e8456a;
+  }
+
+  /* ---- HTML BALL BUTTONS ---- */
+  .balls-row {
+    display: flex;
+    gap: clamp(6px, 2vw, 20px);
+    justify-content: center;
+    align-items: flex-start;
+    padding: clamp(8px, 1.4vh, 14px) clamp(10px, 2vw, 24px);
+    background: rgba(0,0,0,0.35);
+    border-radius: 0 0 16px 16px;
+    border-left: 3px solid #e8456a;
+    border-right: 3px solid #e8456a;
+    border-bottom: 3px solid #e8456a;
+    flex-shrink: 0;
+  }
+  .ball-btn {
+    flex: 1;
+    max-width: 220px;
+    min-width: 0;
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    cursor: pointer;
+    padding: clamp(6px, 1vh, 12px) clamp(6px, 1vw, 12px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(5px, 0.8vh, 10px);
+    transition: border-color 0.18s, background 0.18s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ball-btn:hover:not(:disabled) {
+    border-color: #ffd700;
+    background: rgba(255,255,255,0.09);
+  }
+  .ball-btn:disabled { cursor: default; pointer-events: none; opacity: 0.35; }
+  .ball-circle {
+    width: clamp(44px, 10vw, 76px);
+    height: clamp(44px, 10vw, 76px);
+    border-radius: 50%;
+    background: var(--bc, #1a1a2e);
+    position: relative;
+    box-shadow:
+      inset -3px -3px 7px rgba(0,0,0,0.55),
+      inset 2px 2px 4px rgba(255,255,255,0.05),
+      0 4px 14px rgba(0,0,0,0.45);
+    flex-shrink: 0;
+  }
+  .ball-hole {
+    position: absolute;
+    width: 16%;
+    height: 16%;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    transform: translate(-50%, -50%);
+  }
+  .ball-label {
+    color: #fff;
+    font-size: clamp(12px, 2.6vw, 20px);
+    font-weight: 600;
+    font-family: 'Fredoka', sans-serif;
+    text-align: center;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+  @keyframes ballBtnGutter {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.6) translateY(8px); }
+  }
+  .ball-btn.guttering { animation: ballBtnGutter 0.45s ease-out forwards; pointer-events: none; }
+
+  /* ---- ANIMATIONS ---- */
+  @keyframes strikePopIn {
+    0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+    60% { transform: scale(1.3) rotate(5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .anim-strike { animation: strikePopIn 0.5s ease-out forwards; }
+
+  @keyframes scorePop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.55); color: #fff; }
+    100% { transform: scale(1); }
+  }
+  .strike-glow { filter: drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 24px #ff8800); }
+  .spare-glow  { filter: drop-shadow(0 0 10px #4fc3f7) drop-shadow(0 0 24px #0277bd); }
+
+  @keyframes letterLand {
+    0%   { transform: translateY(-28px) scaleY(0.4); opacity: 0; }
+    65%  { transform: translateY(5px) scaleY(1.15);  opacity: 1; }
+    100% { transform: translateY(0)   scaleY(1);     opacity: 1; }
+  }
+
+  /* Pin fall — uses CSS custom properties so each pin has unique start/end */
+  .pin { transform-box: fill-box; transform-origin: 0 10px; }
+  @keyframes pinFall {
+    0%  { transform: translate(var(--px), var(--py)) rotate(0deg);   opacity: 1; }
+    12% { transform: translate(calc(var(--px) + 4px), var(--py)) rotate(10deg); opacity: 1; }
+    to  { transform: translate(var(--tx), var(--ty)) rotate(var(--ang)); opacity: 0; }
+  }
+
+  @keyframes gutterBallOut {
+    0% { transform: translate(0,0) rotate(0); opacity: 1; }
+    100% { opacity: 0; transform: translateY(-60px) rotate(30deg); }
+  }
+  .ball-guttered { animation: gutterBallOut 0.5s ease-out forwards; pointer-events: none; }
+
+  /* ---- GAME OVER ---- */
+  .game-over {
+    background: linear-gradient(180deg, #1a0a10 0%, #2a1530 50%, #3a2040 100%);
+    border-radius: 0 0 16px 16px;
+    padding: 28px 30px 30px;
+    text-align: center;
+    border-left: 3px solid #e8456a;
+    border-right: 3px solid #e8456a;
+    border-bottom: 3px solid #e8456a;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+  }
+  .game-over h1 {
+    font-size: 46px;
+    font-family: 'Bungee', cursive;
+    color: #ffd700;
+    text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+    margin-bottom: 8px;
+  }
+  .game-over .message {
+    font-size: 20px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 20px;
+  }
+  .scores-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  .score-card {
+    background: rgba(0,0,0,0.4);
+    border-radius: 14px;
+    padding: 16px 36px;
+    border: 2px solid rgba(255,215,0,0.3);
+    min-width: 130px;
+  }
+  .score-card.best { border-color: rgba(100,200,255,0.35); }
+  .score-card .label { font-size: 13px; color: #ffd700; font-weight: 600; letter-spacing: 1px; }
+  .score-card.best .label { color: #80d8ff; }
+  .score-card .num { font-size: 52px; font-weight: 700; color: #ffd700; font-family: 'Bungee', cursive; line-height: 1.1; }
+  .score-card.best .num { color: #80d8ff; }
+  .score-card .out-of { font-size: 14px; color: rgba(255,255,255,0.45); }
+
+  /* ---- BREAKDOWN ---- */
+  .breakdown { width: 100%; max-width: 680px; margin-bottom: 22px; }
+  .breakdown-title {
+    font-size: 13px; font-weight: 700; letter-spacing: 2px;
+    color: rgba(255,255,255,0.35); margin-bottom: 10px;
+  }
+  .b-row {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(0,0,0,0.25); border-radius: 8px;
+    padding: 8px 14px; margin-bottom: 5px;
+    border-left: 3px solid transparent;
+  }
+  .b-row.strike  { border-color: #ffd700; }
+  .b-row.spare   { border-color: #4fc3f7; }
+  .b-row.miss    { border-color: rgba(255,255,255,0.15); }
+  .b-icon  { font-size: 18px; flex-shrink: 0; width: 26px; text-align: center; }
+  .b-sentence {
+    flex: 1; font-size: 14px; color: rgba(255,255,255,0.6);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  }
+  .b-answer { font-size: 15px; font-weight: 600; color: #ffd700; flex-shrink: 0; }
+  .b-row.spare .b-answer { color: #4fc3f7; }
+  .b-row.miss  .b-answer { color: rgba(255,255,255,0.5); }
+  .b-pts { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.4); flex-shrink: 0; width: 28px; text-align: right; }
+
+  .play-again-btn {
+    background: linear-gradient(135deg, #cc2233, #e8456a);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 52px;
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'Fredoka', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(204,34,51,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .play-again-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(204,34,51,0.6);
+  }
+
+  .skip-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: clamp(5px, 0.8vh, 7px) clamp(10px, 1.4vw, 16px);
+    color: rgba(255,255,255,0.55);
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(12px, 1.3vw, 15px);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    flex-shrink: 0;
+  }
+  .skip-btn:hover {
+    background: rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.9);
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container"></div>
+
+<script>
+// ============================================
+// ========= QUESTION BANK ===================
+// ============================================
+// Edit your questions here!
+//
+// Format:
+//   sentence: The sentence with ______ as the blank
+//   options:  Array of 3 possible answers
+//   correct:  Index of the correct answer (0, 1, or 2)
+//
+// You can add, remove, or modify questions freely.
+// The game will automatically use however many you have.
+// ============================================
+
+const QUESTIONS = [
+  {
+    sentence: "Tom and Sarah ______ study for the test after school.",
+    options: ["are going to", "is going to", "will going to"],
+    correct: 0,
+  },
+  {
+    sentence: "We already decided not to go. We ______ attend the party.",
+    options: ["will", "are not going to", "are going to"],
+    correct: 1,
+  },
+  {
+    sentence: "She ______ play outside because it is raining.",
+    options: ["will", "is going", "won't"],
+    correct: 2,
+  },
+  {
+    sentence: "We ______ visit our grandparents this weekend.",
+    options: ["is going to", "are going to", "will going"],
+    correct: 1,
+  },
+  {
+    sentence: "He ______ clean his room later.",
+    options: ["is going", "going to", "will"],
+    correct: 2,
+  },
+  {
+    sentence: "They ______ go to the park tomorrow.",
+    options: ["are not going to", "is not going to", "won't to"],
+    correct: 0,
+  },
+  {
+    sentence: "I ______ help you with your homework.",
+    options: ["am going", "will", "going to"],
+    correct: 1,
+  },
+  {
+    sentence: "She ______ buy a new dress for the party.",
+    options: ["are going to", "will going", "is going to"],
+    correct: 2,
+  },
+  {
+    sentence: "We ______ watch TV tonight. We have homework.",
+    options: ["won't", "will", "are going"],
+    correct: 0,
+  },
+  {
+    sentence: "My brother ______ play football after school.",
+    options: ["are going to", "will going", "is going to"],
+    correct: 2,
+  },
+  {
+    sentence: "I ______ wake up early tomorrow.",
+    options: ["am go to", "will", "going will"],
+    correct: 1,
+  },
+  {
+    sentence: "They ______ travel to Spain next summer.",
+    options: ["are going to", "is going to", "will going"],
+    correct: 0,
+  },
+  {
+    sentence: "She ______ eat vegetables. She doesn't like them.",
+    options: ["will", "is going", "won't"],
+    correct: 2,
+  },
+  {
+    sentence: "We ______ have a picnic on Sunday.",
+    options: ["is going to", "are going to", "will going"],
+    correct: 1,
+  },
+  {
+    sentence: "He ______ forget his homework again.",
+    options: ["won't", "will going to", "is going"],
+    correct: 0,
+  },
+  {
+    sentence: "I ______ play video games today.",
+    options: ["is going to", "will going", "am going to"],
+    correct: 2,
+  },
+  {
+    sentence: "They ______ build a sandcastle at the beach.",
+    options: ["is going to", "are going to", "will going"],
+    correct: 1,
+  },
+  {
+    sentence: "She ______ call you later.",
+    options: ["is going", "going will", "will"],
+    correct: 2,
+  },
+  {
+    sentence: "We ______ not go to school tomorrow. It's a holiday!",
+    options: ["will", "am going to", "is going to"],
+    correct: 0,
+  },
+  {
+    sentence: "Tom ______ finish his project tonight.",
+    options: ["is going", "will", "going to will"],
+    correct: 1,
+  },
+];
+
+// ============================================
+// ========= END OF QUESTION BANK ============
+// ============================================
+
+const TOTAL_QUESTIONS = QUESTIONS.length;
+const MAX_SCORE = TOTAL_QUESTIONS * 2;
+
+const PIN_LAYOUT = [
+  { x: 420, y: 50 },  { x: 450, y: 50 },  { x: 480, y: 50 },  { x: 510, y: 50 },
+  { x: 435, y: 85 },  { x: 465, y: 85 },  { x: 495, y: 85 },
+  { x: 450, y: 120 }, { x: 480, y: 120 },
+  { x: 465, y: 155 },
+];
+
+const BALL_COLORS = ["#1a1a2e", "#16213e", "#0d1e3c"];
+const BALL_HIGHLIGHTS = ["#3a3a5e", "#364170", "#1e3258"];
+
+// ---- STATE ----
+let state = {
+  currentQ: 0,
+  score: 0,
+  attempts: 0,
+  eliminatedBalls: [],
+  pinsFallen: false,
+  showStrike: false,
+  showSpare: false,
+  rollingBall: false,
+  gutterBall: false,
+  gutterDirection: 1,
+  gameOver: false,
+  transitioning: false,
+  gutteredBalls: [],
+  pinFallData: generatePinFalls(),
+  ballTransform: null,
+  ballSpin: 0,
+  results: [],
+};
+
+function generatePinFalls() {
+  return PIN_LAYOUT.map(() => ({
+    angle: (Math.random() - 0.5) * 120,
+    dx: (Math.random() - 0.5) * 60,
+    dy: -(Math.random() * 20 + 10),
+    delay: Math.random() * 0.3,
+  }));
+}
+
+// ---- RENDER ----
+function render() {
+  const container = document.getElementById("game-container");
+  const s = state;
+  const question = QUESTIONS[s.currentQ];
+
+  let html = "";
+
+  // Header
+  html += `
+    <div class="header">
+      <div>
+        <div class="header-title">🎳 Tenses Bowling</div>
+        <div class="header-subtitle">Click on the correct ball to complete the sentence</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        ${!s.gameOver ? `<button class="skip-btn" onclick="skipQuestion()">⏭ Skip</button>` : ''}
+        <div class="score-box">
+          <div class="score-label">SCORE</div>
+          <div class="score-value">${s.score}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (!s.gameOver) {
+    // Question area
+    const ptsLabel = s.attempts === 0 ? "⚡ +2 pts" : s.attempts === 1 ? "✨ +1 pt" : "🎯 last try";
+    const sentenceHTML = question.sentence.split("______").map((part, i, arr) => {
+      let h = escapeHTML(part);
+      if (i < arr.length - 1) h += `<span class="blank">______</span>`;
+      return h;
+    }).join("");
+
+    html += `
+      <div class="question-area">
+        <div class="question-meta">
+          <span>Question ${s.currentQ + 1} / ${TOTAL_QUESTIONS}</span>
+          <span>${ptsLabel}</span>
+        </div>
+        <div class="question-box">${sentenceHTML}</div>
+      </div>
+    `;
+
+    // SVG Lane
+    html += `<svg class="lane-svg" viewBox="0 0 930 410" preserveAspectRatio="xMidYMid meet">`;
+    html += `
+      <defs>
+        <linearGradient id="laneGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c4913a"/>
+          <stop offset="100%" stop-color="#e8b44a"/>
+        </linearGradient>
+        <linearGradient id="gutterGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#6b4423"/>
+          <stop offset="100%" stop-color="#8b6433"/>
+        </linearGradient>
+        <linearGradient id="oilGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="white" stop-opacity="0"/>
+          <stop offset="35%"  stop-color="white" stop-opacity="0.07"/>
+          <stop offset="50%"  stop-color="white" stop-opacity="0.15"/>
+          <stop offset="65%"  stop-color="white" stop-opacity="0.07"/>
+          <stop offset="100%" stop-color="white" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="930" height="210" fill="rgba(0,0,0,0.6)"/>
+      <polygon points="345,15 195,390 270,390 380,15" fill="url(#gutterGrad)" opacity="0.7"/>
+      <polygon points="550,15 660,390 735,390 585,15" fill="url(#gutterGrad)" opacity="0.7"/>
+      <polygon points="380,15 270,390 660,390 550,15" fill="url(#laneGrad)"/>
+      <polygon points="432,15 342,388 588,388 498,15" fill="url(#oilGrad)"/>
+      <line x1="282" y1="385" x2="648" y2="385" stroke="#cc2233" stroke-width="2.5" opacity="0.55"/>
+    `;
+
+    // Lane lines
+    [320,360,400,430,465,500,530,570,610].forEach(x => {
+      const topX = 380 + ((x - 270) / (660 - 270)) * (550 - 380);
+      html += `<line x1="${topX}" y1="15" x2="${x}" y2="390" stroke="rgba(139,100,50,0.3)" stroke-width="0.5"/>`;
+    });
+    // Dots
+    [310,355,400,440,465,490,530,575,620].forEach(x => {
+      html += `<circle cx="${x}" cy="360" r="2.5" fill="rgba(100,60,20,0.4)"/>`;
+    });
+    [325,370,415,440,465,490,515,560].forEach(x => {
+      html += `<circle cx="${x}" cy="340" r="2" fill="rgba(100,60,20,0.3)"/>`;
+    });
+    // Arrows
+    [350,395,430,465,500,535,580].forEach(x => {
+      const topX = 380 + ((x - 270) / (660 - 270)) * (550 - 380);
+      const ax = topX * 0.55 + x * 0.45;
+      html += `<polygon points="${ax},260 ${ax-5},278 ${ax+5},278" fill="rgba(100,60,20,0.3)"/>`;
+    });
+
+    // Pins
+    PIN_LAYOUT.forEach((pin, i) => {
+      const fd = s.pinFallData[i];
+      let pinStyle;
+      if (s.pinsFallen) {
+        // CSS custom properties feed the @keyframes — works on freshly created elements
+        pinStyle = `--px:${pin.x}px;--py:${pin.y}px;--tx:${pin.x + fd.dx}px;--ty:${pin.y + fd.dy}px;--ang:${fd.angle}deg;animation:pinFall 0.55s ease-out ${fd.delay.toFixed(2)}s both;`;
+      } else {
+        pinStyle = `transform:translate(${pin.x}px,${pin.y}px);`;
+      }
+      html += `<g class="pin" style="${pinStyle}">
+        <ellipse cx="0" cy="28" rx="10" ry="3.5" fill="rgba(0,0,0,0.28)"/>
+        <ellipse cx="0" cy="22" rx="10" ry="5" fill="#e8e0d4"/>
+        <rect x="-7" y="-4" width="14" height="28" rx="5" fill="#f5f0e8"/>
+        <rect x="-8" y="10" width="16" height="7" rx="2" fill="#cc2233"/>
+        <rect x="-5" y="-14" width="10" height="14" rx="5" fill="#f5f0e8"/>
+        <circle cx="0" cy="-18" r="7" fill="#f5f0e8"/>
+        <circle cx="0" cy="-18" r="5" fill="#faf7f2"/>
+        <rect x="-2" y="-7" width="3" height="18" rx="1.5" fill="rgba(255,255,255,0.4)"/>
+      </g>`;
+    });
+
+    // Rolling ball (JS-animated; inner spin group rotated separately)
+    if (s.rollingBall) {
+      html += `<g id="rolling-ball">
+        <g id="rolling-ball-spin">
+          <circle cx="465" cy="375" r="18" fill="#1a1a2e"/>
+          <circle cx="461" cy="369" r="2.5" fill="rgba(0,0,0,0.5)"/>
+          <circle cx="469" cy="367" r="2.5" fill="rgba(0,0,0,0.5)"/>
+          <circle cx="466" cy="375" r="2.2" fill="rgba(0,0,0,0.4)"/>
+        </g>
+      </g>`;
+    }
+
+    // Strike / Spare
+    if (s.showStrike) {
+      html += `<text x="465" y="260" text-anchor="middle" font-size="56" font-family="'Bungee', cursive" fill="#ffd700" stroke="#cc2233" stroke-width="2" class="anim-strike strike-glow">STRIKE!</text>`;
+    }
+    if (s.showSpare) {
+      html += `<text x="465" y="260" text-anchor="middle" font-size="48" font-family="'Bungee', cursive" fill="#4fc3f7" stroke="#0277bd" stroke-width="1.5" class="anim-strike spare-glow">SPARE!</text>`;
+    }
+
+    html += `</svg>`;
+
+    // HTML ball buttons (outside SVG for responsive sizing + big tap targets)
+    html += `<div class="balls-row">`;
+    question.options.forEach((opt, i) => {
+      const eliminated = s.eliminatedBalls.includes(i);
+      const guttered   = s.gutteredBalls.includes(i);
+      if (eliminated && !guttered) return;
+
+      const disabled = s.transitioning;
+      let cls = 'ball-btn';
+      if (disabled) cls += ' disabled';
+      if (guttered)  cls += ' guttering';
+
+      html += `<button class="${cls}" onclick="handleBallClick(${i})" ${disabled ? 'disabled' : ''} style="--bc:${BALL_COLORS[i]}">
+        <div class="ball-circle">
+          <span class="ball-hole" style="top:28%;left:36%"></span>
+          <span class="ball-hole" style="top:22%;left:54%"></span>
+          <span class="ball-hole" style="top:36%;left:52%"></span>
+        </div>
+        <div class="ball-label">${escapeHTML(opt)}</div>
+      </button>`;
+    });
+    html += `</div>`;
+  } else {
+    // Game over
+    let msg;
+    if (s.score >= MAX_SCORE * 0.8) msg = "Amazing! You're a tenses master! 🏆";
+    else if (s.score >= MAX_SCORE * 0.5) msg = "Great job! Keep practicing! 💪";
+    else msg = "Good effort! Try again to improve! 📚";
+
+    let best = 0; try { best = parseInt(localStorage.getItem('tensesBowlingBest') || '0'); } catch(e) {}
+
+    const breakdownRows = s.results.map((r, i) => {
+      const cls   = r.pts === 2 ? 'strike' : r.pts === 1 ? 'spare' : 'miss';
+      const icon  = r.pts === 2 ? '⚡' : r.pts === 1 ? '✨' : '💀';
+      const ptsLbl = r.pts > 0 ? `+${r.pts}` : '0';
+      const preview = escapeHTML(r.sentence.replace('______', '___'));
+      return `<div class="b-row ${cls}">
+        <span class="b-icon">${icon}</span>
+        <span class="b-sentence">${preview}</span>
+        <span class="b-answer">${escapeHTML(r.answer)}</span>
+        <span class="b-pts">${ptsLbl}</span>
+      </div>`;
+    }).join('');
+
+    html += `
+      <div class="game-over">
+        <h1>🎳 GAME OVER!</h1>
+        <div class="message">${msg}</div>
+        <div class="scores-row">
+          <div class="score-card">
+            <div class="label">SCORE</div>
+            <div class="num">${s.score}</div>
+            <div class="out-of">out of ${MAX_SCORE}</div>
+          </div>
+          <div class="score-card best">
+            <div class="label">BEST</div>
+            <div class="num">${best}</div>
+            <div class="out-of">out of ${MAX_SCORE}</div>
+          </div>
+        </div>
+        <div class="breakdown">
+          <div class="breakdown-title">ROUND REVIEW</div>
+          ${breakdownRows}
+        </div>
+        <button class="play-again-btn" onclick="resetGame()">🎳 Play Again</button>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
+  updateViewBox();
+
+  // Re-apply JS ball transform + spin immediately so there's no 1-frame snap on re-render
+  if (s.rollingBall && s.ballTransform) {
+    const ballEl = document.getElementById("rolling-ball");
+    if (ballEl) ballEl.setAttribute("transform", s.ballTransform);
+    const spinEl = document.getElementById("rolling-ball-spin");
+    if (spinEl) spinEl.setAttribute("transform", `rotate(${s.ballSpin},465,375)`);
+  }
+}
+
+function escapeHTML(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ---- BALL ANIMATION ----
+// 3 hit variants: slalom, hook, arrow
+// 3 miss variants: tease, gutterball, bounce
+function animateBall(isCorrect, gutterDir, onComplete) {
+  const SX = 465, SY = 375;
+  const TY = 138;
+  const GX = gutterDir < 0 ? 185 : 745;
+  const DURATION = 2600;
+  const t0 = performance.now();
+
+  const variant = isCorrect
+    ? ['slalom', 'hook', 'arrow'][Math.floor(Math.random() * 3)]
+    : ['tease', 'gutterball', 'bounce'][Math.floor(Math.random() * 3)];
+
+  // Pre-roll random values used by specific variants
+  const hookDir   = Math.random() > 0.5 ? 1 : -1;
+  const bounceDir = Math.random() > 0.5 ? 1 : -1;
+  const bounceWallX   = 465 - bounceDir * 248;
+  const bounceGutterX = 465 + bounceDir * 268;
+
+  const ei3 = t => t * t * t;
+  const ei2 = t => t * t;
+  const eio = t => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2) / 2;
+
+  // Spin tracking: accumulate rotation from distance traveled each frame
+  let prevCx = SX, prevCy = SY, totalAngle = 0;
+
+  function step(now) {
+    const t = Math.min((now - t0) / DURATION, 1);
+    let cx, cy, sc, opacity = 1;
+
+    if (isCorrect) {
+      const p = ei3(t);
+      sc = 1 - 0.48 * p;
+
+      if (variant === 'slalom') {
+        // Zigzag 3 times, straightens into pins
+        cx = SX + Math.sin(t * Math.PI * 6) * 42 * Math.max(0, 1 - t / 0.75);
+        cy = SY + (TY - SY) * p;
+
+      } else if (variant === 'hook') {
+        // Arcs wide to one side then curves back to hit pins dead-center
+        cx = SX + hookDir * 105 * Math.sin(t * Math.PI);
+        cy = SY + (TY - SY) * p;
+
+      } else {
+        // Arrow — laser-straight with barely a wobble
+        cx = SX + Math.sin(t * Math.PI * 2) * 7;
+        cy = SY + (TY - SY) * p;
+      }
+
+    } else {
+
+      if (variant === 'tease') {
+        // Looks perfect for 65%, then snaps to gutter at the last second
+        const SP = 0.65;
+        if (t <= SP) {
+          const pt = t / SP, p = pt * pt;
+          cx = SX + Math.sin(pt * Math.PI * 4) * 30 * Math.max(0, 1 - pt / 0.85);
+          cy = SY + (208 - SY) * p;
+          sc = 1 - 0.24 * p;
+        } else {
+          const pt = (t - SP) / (1 - SP), ep = pt * pt;
+          cx = 465 + gutterDir * Math.abs(GX - SX) * ep;
+          cy = 208 + (155 - 208) * pt;
+          sc = 0.76 - 0.20 * pt;
+          if (pt > 0.45) opacity = 1 - (pt - 0.45) / 0.55;
+        }
+
+      } else if (variant === 'gutterball') {
+        // Confident straight path — straight into the gutter from the start
+        const p = eio(t);
+        cx = SX + (GX - SX) * p;
+        cy = SY + (235 - SY) * ei2(t);
+        sc = 1 - 0.36 * p;
+        if (t > 0.58) opacity = 1 - (t - 0.58) / 0.42;
+
+      } else {
+        // Bounce — slams into one side wall then ricochets to the other gutter
+        const SP = 0.40;
+        if (t <= SP) {
+          const pt = t / SP;
+          cx = SX + (bounceWallX - SX) * ei2(pt);
+          cy = SY + (258 - SY) * pt;
+          sc = 1 - 0.18 * pt;
+        } else {
+          const pt = (t - SP) / (1 - SP), ep = pt * pt;
+          cx = bounceWallX + (bounceGutterX - bounceWallX) * ep;
+          cy = 258 + (168 - 258) * pt;
+          sc = 0.82 - 0.22 * pt;
+          if (pt > 0.48) opacity = 1 - (pt - 0.48) / 0.52;
+        }
+      }
+    }
+
+    // Accumulate rotation from distance traveled this frame
+    const dx = cx - prevCx, dy = cy - prevCy;
+    totalAngle += Math.sqrt(dx*dx + dy*dy) / 18 * (180 / Math.PI);
+    prevCx = cx; prevCy = cy;
+
+    state.ballTransform = `translate(${cx},${cy}) scale(${sc}) translate(${-SX},${-SY})`;
+    state.ballSpin = totalAngle;
+    const el = document.getElementById("rolling-ball");
+    if (el) {
+      el.setAttribute("transform", state.ballTransform);
+      if (!isCorrect && opacity < 1) el.style.opacity = String(Math.max(0, opacity));
+    }
+    const spinEl = document.getElementById("rolling-ball-spin");
+    if (spinEl) spinEl.setAttribute("transform", `rotate(${totalAngle},465,375)`);
+
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      onComplete();
+    }
+  }
+
+  requestAnimationFrame(step);
+}
+
+// ---- GAME LOGIC ----
+function handleBallClick(origIndex) {
+  const s = state;
+  if (s.transitioning || s.gameOver) return;
+  if (s.eliminatedBalls.includes(origIndex)) return;
+
+  const question = QUESTIONS[s.currentQ];
+  const isCorrect = origIndex === question.correct;
+  s.transitioning = true;
+
+  if (isCorrect) {
+    s.rollingBall = true;
+    s.gutterBall = false;
+    render();
+
+    animateBall(true, 1, function() {
+      // Ball has reached the pins — trigger pin fall + score
+      s.pinFallData = generatePinFalls();
+      s.pinsFallen = true;
+      const pts = s.attempts === 0 ? 2 : s.attempts === 1 ? 1 : 0;
+      s.score += pts;
+      s.results.push({ sentence: question.sentence, answer: question.options[question.correct], pts });
+      if (s.attempts === 0) s.showStrike = true;
+      else if (s.attempts === 1) s.showSpare = true;
+      render(); // ball stays visible at pin position via ballTransform
+
+      // Land letters onto the blanks one by one
+      const correctAnswer = question.options[question.correct];
+      const parts = correctAnswer.split(" ... ");
+      let globalDelay = 0;
+      document.querySelectorAll(".blank").forEach((blank, bi) => {
+        const word = parts[bi] || parts[0];
+        blank.innerHTML = word.split("").map((ch, ci) => {
+          const delay = (globalDelay + ci) * 0.072;
+          const char = ch === " " ? "&nbsp;" : ch;
+          return `<span style="display:inline-block;letter-spacing:0;animation:letterLand 0.28s ease-out ${delay}s both;">${char}</span>`;
+        }).join("");
+        blank.style.letterSpacing = "2px";
+        globalDelay += word.length;
+      });
+
+      // Pop the score number
+      const scoreEl = document.querySelector('.score-value');
+      if (scoreEl) scoreEl.style.animation = 'scorePop 0.45s ease-out forwards';
+
+      setTimeout(() => {
+        s.rollingBall = false;
+        s.showStrike = false;
+        s.showSpare = false;
+        s.pinsFallen = false;
+        s.attempts = 0;
+        s.eliminatedBalls = [];
+        s.gutteredBalls = [];
+        s.ballTransform = null;
+        if (s.currentQ + 1 >= TOTAL_QUESTIONS) {
+          s.gameOver = true;
+          try { const prev = parseInt(localStorage.getItem('tensesBowlingBest') || '0'); if (s.score > prev) localStorage.setItem('tensesBowlingBest', s.score); } catch(e) {}
+        } else {
+          s.currentQ++;
+        }
+        s.transitioning = false;
+        render();
+      }, 1800);
+    });
+
+  } else {
+    const dir = origIndex === 0 ? -1 : origIndex === 2 ? 1 : (Math.random() > 0.5 ? 1 : -1);
+    s.gutterDirection = dir;
+    s.rollingBall = true;
+    s.gutterBall = true;
+    s.gutteredBalls = [...s.gutteredBalls, origIndex];
+    render();
+
+    animateBall(false, dir, function() {
+      s.rollingBall = false;
+      s.gutterBall = false;
+      s.ballTransform = null;
+      s.eliminatedBalls = [...s.eliminatedBalls, origIndex];
+      s.attempts++;
+      s.transitioning = false;
+      render();
+    });
+  }
+}
+
+function skipQuestion() {
+  if (state.transitioning || state.gameOver) return;
+  state.attempts = 0;
+  state.eliminatedBalls = [];
+  state.gutteredBalls = [];
+  state.ballTransform = null;
+  state.ballSpin = 0;
+  if (state.currentQ + 1 >= TOTAL_QUESTIONS) {
+    state.gameOver = true;
+  } else {
+    state.currentQ++;
+  }
+  render();
+}
+
+function resetGame() {
+  state = {
+    currentQ: 0,
+    score: 0,
+    attempts: 0,
+    eliminatedBalls: [],
+    pinsFallen: false,
+    showStrike: false,
+    showSpare: false,
+    rollingBall: false,
+    gutterBall: false,
+    gutterDirection: 1,
+    gameOver: false,
+    transitioning: false,
+    gutteredBalls: [],
+    pinFallData: generatePinFalls(),
+    ballTransform: null,
+    ballSpin: 0,
+    results: [],
+  };
+  render();
+}
+
+// ---- RESPONSIVE VIEWBOX ----
+// Portrait: crop to lane centre (540×410 units) so the lane fills the screen width cleanly.
+// Landscape: full 930×410 viewBox; SVG flex:1 fills remaining height.
+function updateViewBox() {
+  const svg = document.querySelector('.lane-svg');
+  if (!svg) return;
+  const portrait = window.innerHeight > window.innerWidth;
+  if (portrait) {
+    svg.setAttribute('viewBox', '195 0 540 410');
+    svg.style.flex = '0 0 auto';
+    const w = window.innerWidth || document.documentElement.clientWidth || 390;
+    svg.style.height = (w * 410 / 540).toFixed(1) + 'px';
+  } else {
+    svg.setAttribute('viewBox', '0 0 930 410');
+    svg.style.flex = '1 1 auto';
+    svg.style.height = '';
+  }
+}
+window.addEventListener('resize', updateViewBox);
+
+// ---- START ----
+render();
+
+</script>
+</body>
+</html>

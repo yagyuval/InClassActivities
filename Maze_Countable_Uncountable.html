@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Countable & Uncountable Maze Adventure</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+    overflow-y: auto;
+    user-select: none;
+  }
+
+  /* ── START SCREEN ── */
+  #startScreen {
+    text-align: center;
+    animation: fadeIn 1s ease;
+    max-width: 700px;
+    padding: 40px;
+  }
+  #startScreen h1 {
+    font-size: 2.8em;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #a8e063, #56ab2f, #f7d794);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #startScreen h2 {
+    font-size: 1.3em;
+    color: #a29bfe;
+    margin-bottom: 25px;
+    font-weight: 400;
+  }
+  .rules-box {
+    background: rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 25px 30px;
+    margin: 20px 0;
+    text-align: left;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .rules-box h3 { color: #a8e063; margin-bottom: 12px; font-size: 1.2em; }
+  .rules-box ul { list-style: none; }
+  .rules-box li { padding: 6px 0; font-size: 1em; color: #dfe6e9; }
+  .rules-box li::before { content: '🌿 '; }
+  #startBtn {
+    margin-top: 25px;
+    padding: 16px 50px;
+    font-size: 1.4em;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #56ab2f, #a8e063);
+    color: #1a2e0a;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(86,171,47,0.45);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #startBtn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 30px rgba(86,171,47,0.65); }
+
+  /* ── GAME SCREEN ── */
+  #gameScreen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  #topBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 820px;
+    max-width: 98vw;
+    padding: 8px 0;
+    margin-bottom: 4px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.09);
+    border-radius: 12px;
+    padding: 7px 16px;
+    font-size: 0.9em;
+    border: 1px solid rgba(255,255,255,0.13);
+  }
+  .stat-box span { color: #a8e063; font-weight: bold; }
+
+  #viewport {
+    position: relative;
+    width: 820px;
+    max-width: 98vw;
+    height: 520px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(86,171,47,0.25);
+    border: 2px solid rgba(86,171,47,0.4);
+  }
+
+  #rayCanvas { display: block; width: 100%; height: 100%; }
+
+  /* minimap */
+  #minimap {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    opacity: 0.82;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(168,224,99,0.35);
+  }
+
+  /* crosshair */
+  #crosshair {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+    color: rgba(255,255,255,0.7);
+    font-size: 22px;
+    line-height: 1;
+    text-shadow: 0 0 6px #000;
+  }
+
+  /* controls hint */
+  #hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75em;
+    color: rgba(255,255,255,0.45);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* question marker in 3D space (floating "?" on screen) */
+  #questionMarker3D {
+    position: absolute;
+    pointer-events: none;
+    font-size: 2em;
+    text-shadow: 0 0 12px #f7d794;
+    color: #f7d794;
+    transition: opacity 0.3s;
+  }
+
+  /* ── QUESTION OVERLAY ── */
+  /* ── CHECKPOINT BANNER ── */
+  #checkpointBanner {
+    display: none;
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    z-index: 150;
+    background: linear-gradient(0deg, rgba(10,30,5,0.97) 0%, rgba(15,40,8,0.92) 100%);
+    border-top: 2px solid #56ab2f;
+    padding: 18px 28px;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    animation: slideUp 0.4s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  #checkpointBanner .cp-icon {
+    font-size: 2.2em;
+    flex-shrink: 0;
+    animation: bobble 1.2s ease-in-out infinite;
+  }
+  @keyframes bobble {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+  #checkpointBanner .cp-text { flex: 1; }
+  #checkpointBanner .cp-text strong {
+    display: block;
+    font-size: 1.1em;
+    color: #a8e063;
+    margin-bottom: 3px;
+  }
+  #checkpointBanner .cp-text span {
+    font-size: 0.9em;
+    color: rgba(255,255,255,0.65);
+  }
+  #viewQuestionBtn {
+    padding: 12px 26px;
+    font-size: 1em;
+    border: 2px solid #a8e063;
+    border-radius: 50px;
+    background: rgba(168,224,99,0.12);
+    color: #a8e063;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.22s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #viewQuestionBtn:hover {
+    background: rgba(168,224,99,0.28);
+    transform: scale(1.06);
+    box-shadow: 0 0 18px rgba(168,224,99,0.3);
+  }
+
+  /* ── QUESTION OVERLAY ── */
+  #questionOverlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.3s ease;
+  }
+  #questionBox {
+    background: linear-gradient(145deg, #1a2e0a, #0d1a05);
+    border-radius: 20px;
+    padding: 35px 40px;
+    max-width: 560px;
+    width: 92%;
+    text-align: center;
+    border: 2px solid #56ab2f;
+    box-shadow: 0 0 60px rgba(86,171,47,0.25);
+    position: relative;
+  }
+  #questionNumber {
+    position: absolute;
+    top: 12px; right: 18px;
+    font-size: 0.8em;
+    color: #a8e063;
+  }
+  #questionBox h3 {
+    color: #a8e063;
+    font-size: 1.05em;
+    margin-bottom: 12px;
+    font-weight: 400;
+  }
+  #questionText {
+    font-size: 1.3em;
+    margin-bottom: 22px;
+    line-height: 1.5;
+    color: #fff;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 11px;
+  }
+  .opt-btn {
+    padding: 13px 10px;
+    font-size: 1.05em;
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.22s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt-btn:hover { border-color: #a8e063; background: rgba(168,224,99,0.12); transform: scale(1.03); }
+  .opt-btn.correct { border-color: #00b894; background: rgba(0,184,148,0.22); color: #55efc4; animation: pulse 0.4s ease; }
+  .opt-btn.wrong   { border-color: #d63031; background: rgba(214,48,49,0.18); color: #ff7675; animation: shake 0.4s ease; }
+  #feedback { margin-top: 15px; font-size: 1.1em; min-height: 28px; font-weight: bold; }
+
+  /* ── WIN SCREEN ── */
+  #winScreen {
+    display: none;
+    text-align: center;
+    animation: fadeIn 1s ease;
+    padding: 40px;
+  }
+  #winScreen h1 {
+    font-size: 3em;
+    margin-bottom: 15px;
+    background: linear-gradient(90deg, #a8e063, #f7d794, #74b9ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #winScreen .score-display { font-size: 1.8em; margin: 20px 0; color: #f7d794; }
+  #winScreen .stars { font-size: 3em; margin: 15px 0; }
+  #playAgainBtn {
+    margin-top: 25px;
+    padding: 14px 45px;
+    font-size: 1.3em;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #56ab2f, #a8e063);
+    color: #1a2e0a;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(86,171,47,0.4);
+  }
+  #playAgainBtn:hover { transform: translateY(-3px) scale(1.05); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  @media (max-width: 860px) {
+    #topBar { width: 99vw; flex-wrap: wrap; gap: 4px; justify-content: center; }
+    .stat-box { font-size: 0.78em; padding: 5px 10px; }
+    #viewport { width: 99vw; height: 62vw; }
+    #minimap, #minimapCanvas { display: none !important; }
+    #crosshair { display: none; }
+    #hint { font-size: 0.65em; }
+    #checkpointBanner { flex-direction: column; text-align: center; gap: 10px; padding: 14px 16px; }
+    #startScreen { padding: 18px; }
+    #startScreen h1 { font-size: 1.8em; }
+    #startScreen h2 { font-size: 1em; }
+    .rules-box { padding: 14px 16px; }
+    .rules-box li { font-size: 0.88em; }
+    #startBtn { padding: 14px 36px; font-size: 1.15em; }
+    #questionBox { padding: 22px 16px; }
+    #questionText { font-size: 1.1em; margin-bottom: 16px; }
+    .options-grid { grid-template-columns: 1fr; gap: 8px; }
+    .opt-btn { padding: 12px 10px; font-size: 1em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+  <h1>🌿 Hedge Maze Adventure</h1>
+  <button id="startBtn">ENTER THE MAZE</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen">
+  <div id="topBar">
+    <div class="stat-box">Questions: <span id="qCount">0</span> / 21</div>
+    <div class="stat-box">✅ Correct: <span id="correctCount">0</span></div>
+    <div class="stat-box">❌ Wrong: <span id="wrongCount">0</span></div>
+    <div class="stat-box" id="compassBox">🧭 <span id="compassDir">N</span></div>
+  </div>
+  <div id="viewport">
+    <canvas id="rayCanvas"></canvas>
+    <canvas id="minimapCanvas" style="position:absolute;top:10px;right:10px;border-radius:6px;border:1px solid rgba(168,224,99,0.35);opacity:0.85;"></canvas>
+    <div id="crosshair">+</div>
+    <div id="hint">🌿 Watch your character navigate the hedge maze automatically!</div>
+    <!-- CHECKPOINT BANNER -->
+    <div id="checkpointBanner">
+      <div class="cp-icon">🌿</div>
+      <div class="cp-text">
+        <strong>Checkpoint Reached!</strong>
+        <span>Answer a question correctly to continue through the maze.</span>
+      </div>
+      <button id="viewQuestionBtn">View Question →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUESTION OVERLAY -->
+<div id="questionOverlay">
+  <div id="questionBox">
+    <span id="questionNumber"></span>
+    <h3>Answer to open the path! 🌿</h3>
+    <div id="questionText"></div>
+    <div class="options-grid" id="optionsGrid"></div>
+    <div id="feedback"></div>
+  </div>
+</div>
+
+<!-- WIN SCREEN -->
+<div id="winScreen">
+  <h1>🎉 You Escaped!</h1>
+  <div class="stars" id="winStars"></div>
+  <div class="score-display" id="winScore"></div>
+  <p id="winMsg" style="font-size:1.15em;color:#dfe6e9;margin-top:10px;"></p>
+  <button id="playAgainBtn">Play Again</button>
+</div>
+
+<script>
+// ===================== QUESTION POOL =====================
+const questionPool = [
+  { q: "There is ______ water in the glass. I can't drink it all.", opts: ["too many","too much","enough"], ans: 1 },
+  { q: "There are ______ apples on the table. We don't need more.", opts: ["too many","too much","enough"], ans: 0 },
+  { q: "We don't have ______ sugar for the cake.", opts: ["too many","too much","enough"], ans: 2 },
+  { q: "She put ______ salt in the soup. It tastes bad.", opts: ["too many","too much","enough"], ans: 1 },
+  { q: "I have ______ homework today. I can't finish it.", opts: ["too many","too much","enough"], ans: 1 },
+  { q: "There are ______ cars on the road. It's very crowded.", opts: ["too many","too much","enough"], ans: 0 },
+  { q: "He ate ______ cookies and now he feels sick.", opts: ["too many","too much","enough"], ans: 0 },
+  { q: "There isn't ______ juice in the fridge.", opts: ["too many","too much","enough"], ans: 2 },
+  { q: "There is ______ noise in the classroom. Be quiet!", opts: ["too many","too much","enough"], ans: 1 },
+  { q: "She has ______ books to carry. Her bag is heavy.", opts: ["too many","too much","enough"], ans: 0 },
+  { q: "There is ______ bread for breakfast.", opts: ["too many","too much","enough"], ans: 2 },
+  { q: "They put ______ chairs in the room. It looks full.", opts: ["too many","too much","not enough"], ans: 0 },
+  { q: "I don't have ______ time to play.", opts: ["too many","too much","enough"], ans: 2 },
+  { q: "There is ______ rain today. We can't go outside.", opts: ["too many","too much","enough"], ans: 1 },
+  { q: "We bought ______ bananas. Some will go bad.", opts: ["too many","too much","enough"], ans: 0 },
+  { q: "There is ______ butter on the bread. It's perfect.", opts: ["too many","too much","enough"], ans: 2 },
+  { q: "There are ______ students in the classroom. It's crowded.", opts: ["too many","too much","enough"], ans: 0 },
+  { q: "We don't have ______ water for everyone.", opts: ["too many","too much","enough"], ans: 2 },
+  { q: "There are ______ toys in the room. We need to clean up.", opts: ["too many","too much","enough"], ans: 0 },
+  { q: "We don't have ______ eggs to make an omelette.", opts: ["too many","too much","enough"], ans: 2 },
+  { q: "He put ______ sugar in his tea. It's very sweet.", opts: ["too many","too much","enough"], ans: 1 }
+];
+
+// Shuffle the options of a question and return a new object with shuffled opts and updated ans
+function shuffleOptions(question) {
+  const indexed = question.opts.map((opt, i) => ({ opt, isAnswer: i === question.ans }));
+  for (let i = indexed.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+  }
+  return {
+    q: question.q,
+    opts: indexed.map(o => o.opt),
+    ans: indexed.findIndex(o => o.isAnswer)
+  };
+}
+
+// ===================== MAZE GENERATION =====================
+const COLS = 20, ROWS = 20;
+let mazeGrid = []; // mazeGrid[r][c] = {top,right,bottom,left}
+
+function initMaze() {
+  mazeGrid = [];
+  for (let r = 0; r < ROWS; r++) {
+    mazeGrid[r] = [];
+    for (let c = 0; c < COLS; c++)
+      mazeGrid[r][c] = { top:true, right:true, bottom:true, left:true, visited:false };
+  }
+}
+
+function generateMaze() {
+  initMaze();
+  const stack = [];
+  let cur = { r:0, c:0 };
+  mazeGrid[0][0].visited = true;
+  let visitedCount = 1;
+  while (visitedCount < ROWS * COLS) {
+    const { r, c } = cur;
+    const nb = [];
+    if (r > 0 && !mazeGrid[r-1][c].visited) nb.push({ r:r-1, c, dir:'top' });
+    if (r < ROWS-1 && !mazeGrid[r+1][c].visited) nb.push({ r:r+1, c, dir:'bottom' });
+    if (c > 0 && !mazeGrid[r][c-1].visited) nb.push({ r, c:c-1, dir:'left' });
+    if (c < COLS-1 && !mazeGrid[r][c+1].visited) nb.push({ r, c:c+1, dir:'right' });
+    if (nb.length > 0) {
+      const next = nb[Math.floor(Math.random() * nb.length)];
+      stack.push(cur);
+      if (next.dir === 'top')    { mazeGrid[r][c].top = false;    mazeGrid[next.r][next.c].bottom = false; }
+      if (next.dir === 'bottom') { mazeGrid[r][c].bottom = false; mazeGrid[next.r][next.c].top = false; }
+      if (next.dir === 'left')   { mazeGrid[r][c].left = false;   mazeGrid[next.r][next.c].right = false; }
+      if (next.dir === 'right')  { mazeGrid[r][c].right = false;  mazeGrid[next.r][next.c].left = false; }
+      cur = { r:next.r, c:next.c };
+      mazeGrid[cur.r][cur.c].visited = true;
+      visitedCount++;
+    } else { cur = stack.pop(); }
+  }
+}
+
+// BFS shortest path
+function solveBFS() {
+  const end = { r:ROWS-1, c:COLS-1 };
+  const queue = [{ r:0, c:0 }];
+  const visited = Array.from({length:ROWS}, () => Array(COLS).fill(false));
+  const parent = Array.from({length:ROWS}, () => Array(COLS).fill(null));
+  visited[0][0] = true;
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    if (cur.r === end.r && cur.c === end.c) break;
+    const cell = mazeGrid[cur.r][cur.c];
+    const dirs = [
+      { dr:-1, dc:0, wall:'top' }, { dr:1, dc:0, wall:'bottom' },
+      { dr:0, dc:-1, wall:'left' }, { dr:0, dc:1, wall:'right' }
+    ];
+    for (const d of dirs) {
+      const nr = cur.r + d.dr, nc = cur.c + d.dc;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited[nr][nc] && !cell[d.wall]) {
+        visited[nr][nc] = true;
+        parent[nr][nc] = { r:cur.r, c:cur.c };
+        queue.push({ r:nr, c:nc });
+      }
+    }
+  }
+  const path = [];
+  let c = end;
+  while (c) { path.unshift(c); c = parent[c.r][c.c]; }
+  return path;
+}
+
+// ===================== GAME STATE =====================
+let solutionPath = [];
+let questionCells = []; // { r, c, answered, qIdx, pathIdx }
+let selectedQuestions = [];
+let questionsAnswered = 0, correctAnswers = 0, wrongAnswers = 0;
+let waitingForAnswer = false;
+let currentQCell = null;
+let gameActive = false;
+
+// ===================== PLAYER STATE =====================
+const CELL_SIZE = 1.0;
+let player = { x:0.5, y:0.5, angle: -Math.PI/2 };
+
+// ===================== AUTO-MOVEMENT STATE =====================
+const WALK_SPEED  = 1.08;  // world units per SECOND  (≈ 0.018 × 60)
+const TURN_SPEED  = 2.28;  // radians per SECOND       (≈ 0.038 × 60)
+let autoPathIndex = 0;     // current index along solutionPath
+let autoState = 'idle';    // 'turning' | 'walking' | 'waiting' | 'idle'
+let autoTargetAngle = -Math.PI/2;
+let autoTargetX = 0.5;
+let autoTargetY = 0.5;
+
+// ===================== POLYFILL: roundRect for older mobile browsers =====================
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    if (typeof r === 'number') r = [r,r,r,r];
+    if (Array.isArray(r)) { while (r.length < 4) r.push(r[r.length-1] || 0); }
+    const [tl,tr,br,bl] = r;
+    this.moveTo(x+tl, y);
+    this.lineTo(x+w-tr, y);
+    this.arcTo(x+w, y, x+w, y+tr, tr);
+    this.lineTo(x+w, y+h-br);
+    this.arcTo(x+w, y+h, x+w-br, y+h, br);
+    this.lineTo(x+bl, y+h);
+    this.arcTo(x, y+h, x, y+h-bl, bl);
+    this.lineTo(x, y+tl);
+    this.arcTo(x, y, x+tl, y, tl);
+    this.closePath();
+    return this;
+  };
+}
+
+// ===================== RAYCASTER SETUP =====================
+const canvas = document.getElementById('rayCanvas');
+const ctx = canvas.getContext('2d');
+const VIEWPORT_W = 820, VIEWPORT_H = 520;
+const NUM_RAYS = 320;
+const FOV = Math.PI / 2.5; // ~72°
+const HALF_FOV = FOV / 2;
+const zBuffer = new Float32Array(VIEWPORT_W); // wall distance per pixel column
+const MAX_DEPTH = COLS * CELL_SIZE * 1.5;
+
+// minimap
+const mmCanvas = document.getElementById('minimapCanvas');
+const mmCtx = mmCanvas.getContext('2d');
+const MM_CELL = 9;
+mmCanvas.width  = COLS * MM_CELL;
+mmCanvas.height = ROWS * MM_CELL;
+
+function setupCanvas() {
+  canvas.width  = VIEWPORT_W;
+  canvas.height = VIEWPORT_H;
+}
+
+// ============================================================
+// WALL CHECK: does a ray hit a wall between two cells?
+// We use a grid-based wall map built from mazeGrid
+// ============================================================
+// Build wall map: wallH[r][c] = top wall of cell(r,c), wallV[r][c] = left wall
+function buildWallMap() {
+  // We'll keep a helper that checks if there's a solid wall at a given grid edge
+  // Rather than a separate map, we'll query mazeGrid directly in the DDA
+}
+
+// Check if position (wx,wy) in world space is inside a wall
+// World: cell (r,c) occupies x=[c, c+1), y=[r, r+1)
+function isWall(wx, wy) {
+  const c = Math.floor(wx);
+  const r = Math.floor(wy);
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+  return false; // open space within the cell; walls are at EDGES not fill
+}
+
+// DDA ray-cast: returns { dist, side('h'|'v'), wallType, wallX }
+// wallType: 'hedge', 'exit'
+function castRay(px, py, angle) {
+  const sinA = Math.sin(angle);
+  const cosA = Math.cos(angle);
+
+  let mapX = Math.floor(px);
+  let mapY = Math.floor(py);
+
+  const deltaDistX = Math.abs(1 / cosA);
+  const deltaDistY = Math.abs(1 / sinA);
+
+  let stepX, stepY;
+  let sideDistX, sideDistY;
+
+  if (cosA < 0) { stepX = -1; sideDistX = (px - mapX) * deltaDistX; }
+  else           { stepX =  1; sideDistX = (mapX + 1 - px) * deltaDistX; }
+  if (sinA < 0) { stepY = -1; sideDistY = (py - mapY) * deltaDistY; }
+  else           { stepY =  1; sideDistY = (mapY + 1 - py) * deltaDistY; }
+
+  let side = 'v';
+  let dist = 0;
+  let hit = false;
+
+  for (let i = 0; i < 80; i++) {
+    if (sideDistX < sideDistY) {
+      sideDistX += deltaDistX;
+      const prevX = mapX;
+      mapX += stepX;
+      side = 'v'; // vertical wall (left/right)
+      // Check: crossing wall between (mapY, prevX) and (mapY, mapX)
+      if (mapX < 0 || mapX >= COLS || mapY < 0 || mapY >= ROWS) { hit = true; dist = sideDistX - deltaDistX; break; }
+      // determine which wall was crossed
+      const wallCrossed = stepX > 0 ? mazeGrid[mapY][prevX].right : mazeGrid[mapY][mapX].right;
+      if (wallCrossed) { hit = true; dist = sideDistX - deltaDistX; break; }
+    } else {
+      sideDistY += deltaDistY;
+      const prevY = mapY;
+      mapY += stepY;
+      side = 'h'; // horizontal wall (top/bottom)
+      if (mapX < 0 || mapX >= COLS || mapY < 0 || mapY >= ROWS) { hit = true; dist = sideDistY - deltaDistY; break; }
+      const wallCrossed = stepY > 0 ? mazeGrid[prevY][mapX].bottom : mazeGrid[mapY][mapX].bottom;
+      if (wallCrossed) { hit = true; dist = sideDistY - deltaDistY; break; }
+    }
+  }
+
+  if (!hit) dist = MAX_DEPTH;
+
+  // Fix fisheye
+  dist = dist * Math.cos(angle - player.angle);
+
+  // Compute exact hit position on wall for texture coord
+  let wallX;
+  if (side === 'v') wallX = py + dist * sinA;
+  else              wallX = px + dist * cosA;
+  wallX -= Math.floor(wallX);
+
+  // Wall type
+  let wallType = 'hedge';
+  if (mapY === ROWS-1 && mapX === COLS-1) wallType = 'exit';
+
+  return { dist, side, wallType, wallX, mapX, mapY };
+}
+
+// ============================================================
+// RENDER FRAME
+// ============================================================
+const SKY_TOP    = '#0e2a47';
+const SKY_BOT    = '#3a8fbf';
+const FLOOR_TOP  = '#3a6023';
+const FLOOR_BOT  = '#111e0a';
+
+function shadeColor(hex, amt) {
+  let r = parseInt(hex.slice(1,3),16) + amt;
+  let g = parseInt(hex.slice(3,5),16) + amt;
+  let b = parseInt(hex.slice(5,7),16) + amt;
+  r = Math.max(0,Math.min(255,r));
+  g = Math.max(0,Math.min(255,g));
+  b = Math.max(0,Math.min(255,b));
+  return '#' + [r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+// ── Deterministic pseudo-noise from a seed value ──
+function sn(v) { return Math.abs((Math.sin(v * 127.1 + 311.7) * 43758.5453) % 1); }
+
+// ── Multi-frequency leaf noise (wallX position + vertical fraction t) ──
+function leafNoise(wx, t) {
+  const a = (Math.sin(wx * 13.4 + t * 5.2) + 1) * 0.5;
+  const b = (Math.sin(wx * 27.9 - t * 8.1 + 1.8) + 1) * 0.5;
+  const c = (Math.sin(wx *  6.3 + t *  2.7 + 3.1) + 1) * 0.5;
+  return a * 0.5 + b * 0.3 + c * 0.2; // 0 – 1
+}
+
+// ── Draw one column of bush wall with full procedural texture ──
+function drawHedgeStrip(ix, stripW, wallH, wallX, side, dist) {
+  const H = VIEWPORT_H;
+  const x = Math.floor(ix * stripW);
+  const sw = Math.ceil(stripW) + 1;
+
+  const fog = Math.max(0.08, 1 - dist / (MAX_DEPTH * 0.65));
+  const sideFactor = side === 'h' ? 0.70 : 1.0; // top/bottom walls darker
+
+  // ── Bumpy silhouette: 3 sine octaves give organic leaf outline ──
+  const bumpScale = Math.min(3, wallH * 0.018);
+  const topBump =
+    Math.sin(wallX * 19.1)        * bumpScale * 1.00 +
+    Math.sin(wallX *  7.3 + 1.4)  * bumpScale * 0.55 +
+    Math.sin(wallX * 37.7 - 0.9)  * bumpScale * 0.25;
+  const botBump =
+    Math.sin(wallX * 11.3 + 2.1)  * bumpScale * 0.35 +
+    Math.sin(wallX * 23.5 - 1.3)  * bumpScale * 0.18;
+
+  const baseTop  = (H - wallH) / 2;
+  const actualTop = baseTop + topBump;
+  const actualBot = baseTop + wallH + botBump;
+  const totalH    = actualBot - actualTop;
+  if (totalH <= 0) return;
+
+  // ── 10 vertical slices — simulate leaf depth layers ──
+  const SECTIONS = 10;
+  for (let s = 0; s < SECTIONS; s++) {
+    const t     =  s      / SECTIONS;
+    const tNext = (s + 1) / SECTIONS;
+    const sy = actualTop + t     * totalH;
+    const sh = (tNext - t)       * totalH + 1;
+
+    const lv         = leafNoise(wallX, t);   // 0–1 leaf cluster density
+    const vertLight  = 1.0 - t * 0.72;        // sunlit top → shadowed bottom
+    const isGap      = lv < 0.12;             // dark void between clusters
+
+    let rr, gg, bb;
+    if (isGap) {
+      rr = Math.round( 8 * fog * sideFactor);
+      gg = Math.round(18 * fog * sideFactor);
+      bb = Math.round( 6 * fog * sideFactor);
+    } else {
+      const h = (lv - 0.12) / 0.88; // highlight: 0–1
+      rr = Math.round((12 + h * 38)  * vertLight * fog * sideFactor);
+      gg = Math.round((45 + h * 115) * vertLight * fog * sideFactor);
+      bb = Math.round(( 6 + h * 14)  * vertLight * fog * sideFactor);
+    }
+
+    ctx.fillStyle = `rgb(${Math.max(0,Math.min(255,rr))},${Math.max(0,Math.min(255,gg))},${Math.max(0,Math.min(255,bb))})`;
+    ctx.fillRect(x, Math.floor(sy), sw, Math.ceil(sh) + 1);
+  }
+
+  // ── Bright sunlit top-leaf rim ──
+  if (fog > 0.22) {
+    const edgeH = Math.max(2, totalH * 0.048);
+    ctx.fillStyle = `rgba(148,222,62,${Math.min(0.92, fog * 0.88 * sideFactor)})`;
+    ctx.fillRect(x, Math.floor(actualTop), sw, Math.ceil(edgeH));
+  }
+
+  // ── Subtle highlight flecks (close walls only, very gentle) ──
+  if (fog > 0.72 && totalH > 16) {
+    const alpha = (fog - 0.72) * 0.38 * sideFactor;
+    for (let f = 0; f < 2; f++) {
+      const fy = actualTop + sn(wallX * 77.3 + f * 31.1) * totalH * 0.72;
+      ctx.fillStyle = `rgba(155,220,70,${alpha})`;
+      ctx.fillRect(x, Math.floor(fy), sw, Math.max(1, totalH * 0.025));
+    }
+  }
+
+  // ── Ambient-occlusion shadow at base ──
+  const aoH = Math.max(2, totalH * 0.065);
+  ctx.fillStyle = `rgba(0,0,0,${0.5 * fog})`;
+  ctx.fillRect(x, Math.floor(actualBot - aoH), sw, Math.ceil(aoH));
+}
+
+function drawFrame() {
+  const W = VIEWPORT_W, H = VIEWPORT_H;
+
+  // ── Sky: deep blue top → light blue horizon ──
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H / 2);
+  skyGrad.addColorStop(0,   '#0e2a47');
+  skyGrad.addColorStop(0.6, '#1d5a8a');
+  skyGrad.addColorStop(1,   '#3a8fbf');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H / 2);
+
+  // Horizon haze
+  const haze = ctx.createLinearGradient(0, H/2 - 28, 0, H/2);
+  haze.addColorStop(0, 'rgba(190,230,195,0)');
+  haze.addColorStop(1, 'rgba(190,230,195,0.09)');
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, H/2 - 28, W, 28);
+
+  // ── Floor: dark grass gradient ──
+  const floorGrad = ctx.createLinearGradient(0, H/2, 0, H);
+  floorGrad.addColorStop(0,   '#3b6124');
+  floorGrad.addColorStop(0.4, '#2b4f19');
+  floorGrad.addColorStop(1,   '#111e0a');
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, H/2, W, H/2);
+
+  const stripWidth = W / NUM_RAYS;
+
+  for (let i = 0; i < NUM_RAYS; i++) {
+    const rayAngle = player.angle - HALF_FOV + (i / NUM_RAYS) * FOV;
+    const hit = castRay(player.x, player.y, rayAngle);
+    const wallHeight = Math.min(H, (CELL_SIZE / hit.dist) * (H * 0.75));
+
+    // Fill z-buffer for every pixel column this ray strip covers
+    const sx = Math.floor(i * stripWidth);
+    const ex = Math.min(W, Math.ceil((i + 1) * stripWidth));
+    for (let px = sx; px < ex; px++) zBuffer[px] = hit.dist;
+
+    if (hit.wallType === 'exit') {
+      const fog  = Math.max(0.1, 1 - hit.dist / (MAX_DEPTH * 0.65));
+      const side = hit.side === 'h' ? 0.72 : 1.0;
+      const top  = (H - wallHeight) / 2;
+      ctx.fillStyle = `rgb(${Math.round(180*fog*side)},${Math.round(140*fog*side)},${Math.round(10*fog*side)})`;
+      ctx.fillRect(Math.floor(i * stripWidth), Math.floor(top), Math.ceil(stripWidth)+1, Math.ceil(wallHeight));
+      ctx.fillStyle = `rgba(255,215,0,${fog * 0.6 * side})`;
+      ctx.fillRect(Math.floor(i * stripWidth), Math.floor(top), Math.ceil(stripWidth)+1, Math.max(3, wallHeight * 0.06));
+    } else {
+      drawHedgeStrip(i, stripWidth, wallHeight, hit.wallX, hit.side, hit.dist);
+    }
+  }
+
+  // ── Floor grass detail lines ──
+  const floorY0 = H / 2;
+  for (let row = 2; row < 26; row++) {
+    const t = row / 26;
+    const y = floorY0 + (H / 2) * (t * t);
+    ctx.fillStyle = `rgba(20,${Math.round(60 + t * 25)},8,${(1 - t) * 0.16})`;
+    ctx.fillRect(0, Math.floor(y), W, Math.max(1, Math.ceil((H - y) * 0.025)));
+  }
+
+  // Overlay question marker sprites
+  drawQuestionSprites();
+}
+
+// ============================================================
+// QUESTION SPRITES (billboard)
+// ============================================================
+// Helper: check if a sprite at world (wx,wy) is occluded by walls
+function isSpriteOccluded(screenX, spriteW, dist) {
+  const left  = Math.max(0, Math.floor(screenX - spriteW / 2));
+  const right = Math.min(VIEWPORT_W - 1, Math.ceil(screenX + spriteW / 2));
+  // Sprite is visible if ANY column in its width is closer than the wall
+  for (let col = left; col <= right; col++) {
+    if (dist < zBuffer[col]) return false;
+  }
+  return true;
+}
+
+// Draw a single billboard sprite, column-clipped against the z-buffer
+function drawSpriteClipped(screenX, spriteY, spriteW, spriteH, dist, drawFn) {
+  const left  = Math.max(0, Math.floor(screenX - spriteW / 2));
+  const right = Math.min(VIEWPORT_W, Math.ceil(screenX + spriteW / 2));
+
+  // Clip: draw only columns where sprite is in front of the wall
+  ctx.save();
+  ctx.beginPath();
+  for (let col = left; col < right; col++) {
+    if (dist < zBuffer[col]) {
+      ctx.rect(col, 0, 1, VIEWPORT_H);
+    }
+  }
+  ctx.clip();
+  drawFn();
+  ctx.restore();
+}
+
+function drawQuestionSprites() {
+  // Collect all sprites, sort back-to-front (painter's order)
+  const sprites = [];
+
+  for (const qc of questionCells) {
+    if (qc.answered) continue;
+    const wx = qc.c + 0.5, wy = qc.r + 0.5;
+    const dx = wx - player.x, dy = wy - player.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist > 8) continue;
+    let spriteAngle = Math.atan2(dy, dx) - player.angle;
+    while (spriteAngle > Math.PI) spriteAngle -= 2*Math.PI;
+    while (spriteAngle < -Math.PI) spriteAngle += 2*Math.PI;
+    if (Math.abs(spriteAngle) > HALF_FOV * 1.2) continue;
+    sprites.push({ type: 'q', dist, spriteAngle });
+  }
+
+  // Exit sprite
+  {
+    const wx = COLS - 0.5, wy = ROWS - 0.5;
+    const dx = wx - player.x, dy = wy - player.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 10) {
+      let spriteAngle = Math.atan2(dy, dx) - player.angle;
+      while (spriteAngle > Math.PI) spriteAngle -= 2*Math.PI;
+      while (spriteAngle < -Math.PI) spriteAngle += 2*Math.PI;
+      if (Math.abs(spriteAngle) < HALF_FOV * 1.2) {
+        sprites.push({ type: 'exit', dist, spriteAngle });
+      }
+    }
+  }
+
+  // Sort back-to-front (farthest first)
+  sprites.sort((a, b) => b.dist - a.dist);
+
+  for (const sp of sprites) {
+    const screenX = (0.5 + sp.spriteAngle / FOV) * VIEWPORT_W;
+
+    if (sp.type === 'q') {
+      const spriteH = Math.min(VIEWPORT_H * 0.6, (CELL_SIZE / sp.dist) * (VIEWPORT_H * 0.5));
+      const spriteW = spriteH * 0.6;
+      const spriteY = (VIEWPORT_H - spriteH) / 2;
+
+      if (isSpriteOccluded(screenX, spriteW * 1.2, sp.dist)) continue;
+
+      const alpha = Math.max(0, 1 - sp.dist / 6);
+      const bw = spriteW * 1.2, bh = spriteH * 0.55;
+
+      drawSpriteClipped(screenX, spriteY, bw, spriteH, sp.dist, () => {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = 'rgba(247,215,148,0.25)';
+        ctx.strokeStyle = '#f7d794';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(screenX - bw/2, spriteY + spriteH*0.2, bw, bh, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f7d794';
+        ctx.font = `bold ${Math.max(14, spriteH * 0.35)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', screenX, spriteY + spriteH * 0.47);
+        ctx.globalAlpha = 1;
+      });
+      continue;
+    }
+
+    // Exit sprite
+    {
+      const spriteH = Math.min(VIEWPORT_H * 0.5, (CELL_SIZE / sp.dist) * (VIEWPORT_H * 0.45));
+      const spriteY = (VIEWPORT_H - spriteH) / 2;
+      const alpha = Math.max(0, 1 - sp.dist / 8);
+      const bw = spriteH * 0.9, bh = spriteH * 0.45;
+
+      if (isSpriteOccluded(screenX, bw, sp.dist)) continue;
+
+      drawSpriteClipped(screenX, spriteY, bw, spriteH, sp.dist, () => {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = 'rgba(85,239,196,0.2)';
+        ctx.strokeStyle = '#55efc4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(screenX - bw/2, spriteY + spriteH*0.25, bw, bh, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#55efc4';
+        ctx.font = `bold ${Math.max(12, spriteH*0.28)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('EXIT', screenX, spriteY + spriteH*0.47);
+        ctx.globalAlpha = 1;
+      });
+    }
+  }
+}
+
+// ============================================================
+// MINIMAP
+// ============================================================
+function drawMinimap() {
+  const S = MM_CELL;
+  mmCtx.fillStyle = 'rgba(10,20,5,0.92)';
+  mmCtx.fillRect(0, 0, mmCanvas.width, mmCanvas.height);
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const x = c * S, y = r * S;
+      const cell = mazeGrid[r][c];
+      mmCtx.strokeStyle = '#3a7a2a';
+      mmCtx.lineWidth = 1.5;
+      if (cell.top)    { mmCtx.beginPath(); mmCtx.moveTo(x,y); mmCtx.lineTo(x+S,y); mmCtx.stroke(); }
+      if (cell.right)  { mmCtx.beginPath(); mmCtx.moveTo(x+S,y); mmCtx.lineTo(x+S,y+S); mmCtx.stroke(); }
+      if (cell.bottom) { mmCtx.beginPath(); mmCtx.moveTo(x,y+S); mmCtx.lineTo(x+S,y+S); mmCtx.stroke(); }
+      if (cell.left)   { mmCtx.beginPath(); mmCtx.moveTo(x,y); mmCtx.lineTo(x,y+S); mmCtx.stroke(); }
+    }
+  }
+
+  // Question markers
+  for (const qc of questionCells) {
+    mmCtx.fillStyle = qc.answered ? '#55efc4' : '#f7d794';
+    mmCtx.fillRect(qc.c*S + S*0.25, qc.r*S + S*0.25, S*0.5, S*0.5);
+  }
+
+  // Exit
+  mmCtx.fillStyle = '#55efc4';
+  mmCtx.fillRect((COLS-1)*S + S*0.2, (ROWS-1)*S + S*0.2, S*0.6, S*0.6);
+
+  // Player
+  const px = player.x * S, py = player.y * S;
+  mmCtx.fillStyle = '#fff';
+  mmCtx.beginPath();
+  mmCtx.arc(px, py, S * 0.38, 0, Math.PI*2);
+  mmCtx.fill();
+  // Direction arrow
+  mmCtx.strokeStyle = '#ff4757';
+  mmCtx.lineWidth = 1.5;
+  mmCtx.beginPath();
+  mmCtx.moveTo(px, py);
+  mmCtx.lineTo(px + Math.cos(player.angle)*S*0.8, py + Math.sin(player.angle)*S*0.8);
+  mmCtx.stroke();
+}
+
+// ============================================================
+// AUTO-MOVEMENT
+// ============================================================
+
+// Shortest angular distance, returns value in (-PI, PI]
+function angleDiff(from, to) {
+  let d = to - from;
+  while (d >  Math.PI) d -= 2*Math.PI;
+  while (d < -Math.PI) d += 2*Math.PI;
+  return d;
+}
+
+// Compute angle (radians) needed to face from cell A to cell B
+function dirAngle(fromR, fromC, toR, toC) {
+  return Math.atan2(toR - fromR, toC - fromC);
+}
+
+// Find next question cell OR end stop ahead of autoPathIndex
+function findNextStop() {
+  // Check each remaining path step for a question cell
+  for (let i = autoPathIndex + 1; i < solutionPath.length; i++) {
+    const cell = solutionPath[i];
+    for (const qc of questionCells) {
+      if (!qc.answered && qc.r === cell.r && qc.c === cell.c) {
+        return { targetPathIndex: i, qCell: qc };
+      }
+    }
+  }
+  // No more questions — go to exit
+  return { targetPathIndex: solutionPath.length - 1, qCell: null };
+}
+
+// Called once after correct answer (or at game start) to begin walking to next stop
+function resumeAutoMove() {
+  if (!gameActive) return;
+  autoState = 'idle';
+  stepAutoMove();
+}
+
+// Tick the auto-movement state machine
+function stepAutoMove() {
+  if (autoState !== 'idle') return; // already running
+  const stop = findNextStop();
+  advanceToPathIndex(stop.targetPathIndex, stop.qCell);
+}
+
+// Begin moving toward solutionPath[targetIdx], then trigger qCell question (or win)
+function advanceToPathIndex(targetIdx, qCell) {
+  if (autoPathIndex >= targetIdx) {
+    // Arrived
+    if (qCell) {
+      autoState = 'waiting';
+      showCheckpointBanner(qCell);
+    } else {
+      autoState = 'waiting';
+      setTimeout(showWin, 600);
+    }
+    return;
+  }
+
+  // Turn to face next cell, then walk one step
+  const nextCell = solutionPath[autoPathIndex + 1];
+  const curCell  = solutionPath[autoPathIndex];
+  const needed   = dirAngle(curCell.r, curCell.c, nextCell.r, nextCell.c);
+  autoTargetAngle = needed;
+  autoTargetX = nextCell.c + 0.5;
+  autoTargetY = nextCell.r + 0.5;
+
+  const diff = angleDiff(player.angle, autoTargetAngle);
+  // Only do explicit stationary pivot if angle error is still large
+  // (look-ahead walking should handle most turns before arrival)
+  if (Math.abs(diff) > 0.25) {
+    autoState = { phase: 'turning', targetIdx, qCell };
+  } else {
+    player.angle = autoTargetAngle;
+    autoState = { phase: 'walking', targetIdx, qCell };
+  }
+}
+
+function updateAutoMove(dt) {
+  if (!autoState || typeof autoState === 'string') return;
+  if (waitingForAnswer) return;
+
+  const { phase, targetIdx, qCell } = autoState;
+
+  if (phase === 'turning') {
+    const diff = angleDiff(player.angle, autoTargetAngle);
+    if (Math.abs(diff) < 0.06) {
+      player.angle = autoTargetAngle;
+      autoState = { phase: 'walking', targetIdx, qCell };
+    } else {
+      player.angle += Math.sign(diff) * Math.min(TURN_SPEED * dt, Math.abs(diff));
+    }
+    return;
+  }
+
+  if (phase === 'walking') {
+    const dx = autoTargetX - player.x;
+    const dy = autoTargetY - player.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+
+    // ── Look-ahead corner turn ──
+    const LOOKAHEAD_DIST = 0.70;
+    if (dist < LOOKAHEAD_DIST && autoPathIndex + 2 < solutionPath.length) {
+      const nextCell     = solutionPath[autoPathIndex + 1];
+      const afterCell    = solutionPath[autoPathIndex + 2];
+      const lookaheadAng = dirAngle(nextCell.r, nextCell.c, afterCell.r, afterCell.c);
+      const laDiff       = angleDiff(player.angle, lookaheadAng);
+      const blendT = 1 - dist / LOOKAHEAD_DIST;
+      player.angle += Math.sign(laDiff) * Math.min(TURN_SPEED * blendT * 2.6 * dt, Math.abs(laDiff));
+    }
+
+    const stepDist = WALK_SPEED * dt;
+    if (dist < stepDist + 0.004) {
+      player.x = autoTargetX;
+      player.y = autoTargetY;
+      autoPathIndex++;
+      autoState = 'idle';
+      advanceToPathIndex(targetIdx, qCell);
+    } else {
+      player.x += (dx / dist) * stepDist;
+      player.y += (dy / dist) * stepDist;
+    }
+    return;
+  }
+}
+
+// Update compass display
+function updateCompass() {
+  const dirs = ['E','NE','N','NW','W','SW','S','SE'];
+  const idx = Math.round(((player.angle % (Math.PI*2)) + Math.PI*2) % (Math.PI*2) / (Math.PI/4)) % 8;
+  document.getElementById('compassDir').textContent = dirs[idx];
+}
+
+// ============================================================
+// CHECKPOINT BANNER
+// ============================================================
+let pendingQCell = null;
+
+function showCheckpointBanner(qCell) {
+  pendingQCell = qCell;
+  waitingForAnswer = true;
+  const banner = document.getElementById('checkpointBanner');
+  // Re-trigger animation
+  banner.style.display = 'none';
+  void banner.offsetWidth;
+  banner.style.display = 'flex';
+}
+
+function hideCheckpointBanner() {
+  document.getElementById('checkpointBanner').style.display = 'none';
+}
+
+// ============================================================
+// QUESTION UI
+// ============================================================
+function showQuestion(qCell) {
+  if (!qCell) return;
+  waitingForAnswer = true;
+  currentQCell = qCell;
+  const q = selectedQuestions[qCell.qIdx];
+
+  document.getElementById('questionNumber').textContent = `Question ${questionsAnswered + 1} of 21`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('feedback').textContent = '';
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => handleAnswer(i, q.ans, btn, qCell);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('questionOverlay').style.display = 'flex';
+}
+
+function handleAnswer(selected, correct, btn, qCell) {
+  if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+  const allBtns = document.querySelectorAll('.opt-btn');
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    correctAnswers++;
+    questionsAnswered++;
+    qCell.answered = true;
+    document.getElementById('feedback').innerHTML = '<span style="color:#55efc4">✅ Correct! Keep going!</span>';
+    document.getElementById('qCount').textContent = questionsAnswered;
+    document.getElementById('correctCount').textContent = correctAnswers;
+    allBtns.forEach(b => b.style.pointerEvents = 'none');
+    setTimeout(() => {
+      document.getElementById('questionOverlay').style.display = 'none';
+      waitingForAnswer = false;
+      // Resume walking to the next stop
+      resumeAutoMove();
+    }, 900);
+  } else {
+    btn.classList.add('wrong');
+    wrongAnswers++;
+    document.getElementById('wrongCount').textContent = wrongAnswers;
+    document.getElementById('feedback').innerHTML = '<span style="color:#ff7675">❌ Try again!</span>';
+  }
+}
+
+function showWin() {
+  if (!gameActive) return;
+  gameActive = false;
+  document.getElementById('gameScreen').style.display = 'none';
+  document.getElementById('winScreen').style.display = 'block';
+  const pct = Math.round((correctAnswers/(correctAnswers+wrongAnswers))*100) || 0;
+  let stars = pct>=90?'⭐⭐⭐':pct>=70?'⭐⭐':pct>=50?'⭐':'🌟';
+  document.getElementById('winStars').textContent = stars;
+  document.getElementById('winScore').textContent = `${correctAnswers} correct / ${correctAnswers+wrongAnswers} attempts (${pct}%)`;
+  const msgs = ['Amazing! You really know your nouns!','Great job! Keep practising!','Good effort! Review and try again!','Nice try! You\'ll get better!'];
+  document.getElementById('winMsg').textContent = pct>=90?msgs[0]:pct>=70?msgs[1]:pct>=50?msgs[2]:msgs[3];
+}
+
+// ============================================================
+// QUESTION CELL PLACEMENT
+// ============================================================
+function placeQuestions() {
+  const path = solutionPath;
+  const total = 21;
+  questionCells = [];
+
+  // All usable cells along the path (exclude start and end)
+  const usable = path
+    .map((cell, i) => ({ cell, i }))
+    .filter(({ i }) => i > 0 && i < path.length - 1);
+
+  const step = usable.length / total;
+  // All 21 questions are used; shuffle their order and shuffle each question's options
+  selectedQuestions = [...questionPool]
+    .sort(() => Math.random() - 0.5)
+    .map(q => shuffleOptions(q));
+
+  for (let i = 0; i < total; i++) {
+    const si  = Math.min(Math.floor(i * step + step / 2), usable.length - 1);
+    const { cell, i: pathIdx } = usable[si];
+    questionCells.push({ r: cell.r, c: cell.c, answered: false, qIdx: i, pathIdx });
+  }
+}
+
+// ============================================================
+// GAME LOOP
+// ============================================================
+let loopId   = null;
+let lastTime = null;
+
+function gameLoop(timestamp) {
+  if (!gameActive) return;
+  // Delta time in seconds, capped at 50ms to avoid huge jumps after tab switches
+  const dt = lastTime === null ? 0.016 : Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+  updateAutoMove(dt);
+  updateCompass();
+  drawFrame();
+  drawMinimap();
+  loopId = requestAnimationFrame(gameLoop);
+}
+
+function startGame() {
+  if (loopId) cancelAnimationFrame(loopId);
+  generateMaze();
+  solutionPath = solveBFS();
+  placeQuestions();
+
+  player = { x: 0.5, y: 0.5, angle: -Math.PI/2 };
+  autoPathIndex = 0;
+  autoState = 'idle';
+  autoTargetAngle = -Math.PI/2;
+  autoTargetX = 0.5;
+  autoTargetY = 0.5;
+
+  questionsAnswered = 0;
+  correctAnswers = 0;
+  wrongAnswers = 0;
+  waitingForAnswer = false;
+  currentQCell = null;
+  pendingQCell = null;
+  gameActive = true;
+  lastTime = null;
+  hideCheckpointBanner();
+
+  document.getElementById('qCount').textContent = '0';
+  document.getElementById('correctCount').textContent = '0';
+  document.getElementById('wrongCount').textContent = '0';
+
+  setupCanvas();
+
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('winScreen').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'flex';
+
+  loopId = requestAnimationFrame(gameLoop);
+  // Start auto-walking after a brief pause
+  setTimeout(resumeAutoMove, 800);
+}
+
+// ============================================================
+// BUTTON HANDLERS
+// ============================================================
+function safeStart(e) {
+  e.preventDefault();
+  try { startGame(); } catch(err) { alert('Error: ' + err.message); }
+}
+document.getElementById('startBtn').addEventListener('click', safeStart);
+document.getElementById('startBtn').addEventListener('touchend', safeStart);
+document.getElementById('playAgainBtn').addEventListener('click', safeStart);
+document.getElementById('playAgainBtn').addEventListener('touchend', safeStart);
+document.getElementById('viewQuestionBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  hideCheckpointBanner();
+  if (pendingQCell) showQuestion(pendingQCell);
+});
+document.getElementById('viewQuestionBtn').addEventListener('touchend', (e) => {
+  e.preventDefault();
+  hideCheckpointBanner();
+  if (pendingQCell) showQuestion(pendingQCell);
+});
+</script>
+</body>
+</html>
