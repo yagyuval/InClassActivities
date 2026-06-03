@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Menu</title>
+    <style>
+        /* Resets default margin and makes the body take up the full screen height */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f4f4f9; /* Soft light gray background */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Stacks the buttons vertically with a gap between them */
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px; 
+            width: 300px; /* Uniform width for all buttons */
+        }
+
+        /* Button styling */
+        .menu-button {
+            display: block;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: #4CAF50; /* Green color */
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        /* Hover effect for better user experience */
+        .menu-button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px); /* Lifts the button slightly */
+        }
+
+        /* Click effect */
+        .menu-button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="button-container">
+        <a href="Maze_Countable_Uncountable.html" target="_blank" class="menu-button">Maze: Countable / Uncountable</a>
+        <a href="sentence-scramble-final.html" target="_blank" class="menu-button">Sentence Scramble</a>
+        <a href="Tenses_Bowling.htm" target="_blank" class="menu-button">Tenses Bowling</a>
+    </div>
+
+</body>
+</html>
